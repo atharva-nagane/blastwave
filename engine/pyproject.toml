@@ -1,0 +1,35 @@
+[project]
+name = "blastwave-engine"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.32",
+  "aiosqlite>=0.20",
+  "aiodocker>=0.23",
+  "httpx>=0.27",
+  "pydantic>=2.9",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3",
+  "pytest-asyncio>=0.24",
+]
+
+[project.scripts]
+blastwave-eval = "blastwave_engine.eval:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["blastwave_engine"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "strict"
+testpaths = ["tests"]
+markers = [
+  "integration: needs a live Docker daemon + demo stack; self-skips otherwise",
+]

@@ -1,0 +1,21 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# Node
+node_modules/
+dashboard-js/dist/
+
+# SQLite — *-wal/-shm are WAL-mode companion files (the Python engine turns
+# WAL mode on; without these patterns they show up as untracked clutter)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# secrets / local env overrides
+.env
+.env.local

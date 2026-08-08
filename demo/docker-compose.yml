@@ -1,0 +1,149 @@
+name: ledger
+
+x-demo-profile: &demo-profile
+  profiles: ["demo"]
+
+services:
+  ledger-db:
+    <<: *demo-profile
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ledger
+      POSTGRES_PASSWORD: ledger
+      POSTGRES_DB: ledger
+    volumes:
+      - ./ledger-db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ledger"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  ledger-cache:
+    <<: *demo-profile
+    image: redis:7
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  rate-svc:
+    <<: *demo-profile
+    build: ./rate-svc
+    environment:
+      RATE_SVC_BASE_LATENCY_MS: "50"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  ledger-api:
+    <<: *demo-profile
+    build: ./ledger-api
+    environment:
+      DATABASE_URL: postgresql://ledger:ledger@ledger-db:5432/ledger
+      REDIS_URL: redis://ledger-cache:6379/0
+      RATE_SVC_URL: http://rate-svc:8000
+      DB_POOL_SIZE: "10"
+      RATE_CACHE_TTL_SECONDS: "30"
+      RATE_SVC_TIMEOUT_SECONDS: "2.0"
+      LEDGER_SLOW_PATH: "false"
+    ports:
+      - "8000:8000"
+    depends_on:
+      ledger-db:
+        condition: service_healthy
+      ledger-cache:
+        condition: service_healthy
+      rate-svc:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  loadgen:
+    <<: *demo-profile
+    build: ./loadgen
+    environment:
+      LEDGER_URL: http://ledger-api:8000
+      LOADGEN_INTERVAL_SECONDS: "1.0"
+    depends_on:
+      ledger-api:
+        condition: service_healthy
+
+  prometheus:
+    <<: *demo-profile
+    image: prom/prometheus:v2.55.1
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+
+  loki:
+    <<: *demo-profile
+    image: grafana/loki:3.2.1
+    command: ["-config.file=/etc/loki/loki-config.yaml"]
+    volumes:
+      - ./observability/loki-config.yaml:/etc/loki/loki-config.yaml:ro
+    ports:
+      - "3100:3100"
+
+  # Read-only access to the Docker socket here is the standard, well-known
+  # pattern for log discovery on a fixed observability sidecar (like
+  # cAdvisor's below). This is distinct from and does not weaken the
+  # rule against mounting the socket into scenario/drill containers, which
+  # is enforced entirely in engine/blastwave_engine/docker/hostconfig.py.
+  promtail:
+    <<: *demo-profile
+    image: grafana/promtail:3.2.1
+    command: ["-config.file=/etc/promtail/promtail.yml"]
+    volumes:
+      - ./observability/promtail.yml:/etc/promtail/promtail.yml:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on:
+      - loki
+
+  grafana:
+    <<: *demo-profile
+    image: grafana/grafana:11.3.1
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+      - loki
+
+  cadvisor:
+    <<: *demo-profile
+    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    ports:
+      - "8081:8080"
+
+  node-exporter:
+    <<: *demo-profile
+    image: prom/node-exporter:v1.8.2
+    pid: host
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    command:
+      - "--path.procfs=/host/proc"
+      - "--path.rootfs=/rootfs"
+      - "--path.sysfs=/host/sys"
+      - "--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)"
+    ports:
+      - "9100:9100"

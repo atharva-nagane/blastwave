@@ -1,0 +1,393 @@
+:root {
+  /* neutral scale, darkest to lightest */
+  --c-950: #0a0a0a;
+  --c-900: #171717;
+  --c-800: #262626;
+  --c-700: #404040;
+  --c-600: #525252;
+  --c-500: #737373;
+  --c-400: #a3a3a3;
+  --c-300: #d4d4d4;
+  --c-200: #e5e5e5;
+  --c-100: #f5f5f5;
+
+  --red-400: #f87171;
+  --amber-400: #fbbf24;
+  --emerald-400: #34d399;
+
+  --bg: var(--c-950);
+  --bg-elevated: var(--c-900);
+  --border: var(--c-800);
+  --border-strong: var(--c-700);
+  --border-hover: var(--c-500);
+  --text: var(--c-100);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    Helvetica,
+    Arial,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* App shell */
+
+.app {
+  min-height: 100vh;
+}
+
+.app-header {
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 1.5rem;
+}
+
+.app-title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.app-nav {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--border);
+  padding: 0 1.5rem;
+}
+
+.nav-link {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  color: var(--c-500);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  transition:
+    color 0.15s,
+    border-color 0.15s;
+}
+
+.nav-link:hover {
+  color: var(--c-300);
+}
+
+.nav-link.active {
+  color: var(--c-100);
+  border-bottom-color: var(--c-100);
+}
+
+.app-main {
+  padding: 1.5rem;
+}
+
+/* Layout helpers */
+
+.stack > * + * {
+  margin-top: 1rem;
+}
+
+.stack-sm > * + * {
+  margin-top: 0.5rem;
+}
+
+.stack-lg > * + * {
+  margin-top: 1.25rem;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Text */
+
+.text-muted {
+  font-size: 0.875rem;
+  color: var(--c-500);
+}
+
+.text-error {
+  font-size: 0.875rem;
+  color: var(--red-400);
+}
+
+.section-title {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--c-300);
+}
+
+.label-caps {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--c-500);
+}
+
+.section-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--c-500);
+  margin-bottom: 0.5rem;
+}
+
+.card-value {
+  margin-top: 0.25rem;
+}
+
+/* Cards */
+
+.empty-state {
+  border-radius: 0.5rem;
+  border: 1px dashed var(--border);
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+}
+
+.empty-state-title {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--c-300);
+}
+
+.empty-state-detail {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--c-500);
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+@media (min-width: 640px) {
+  .stat-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.stat-tile {
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  padding: 1rem 1.25rem;
+}
+
+.stat-tile-value {
+  margin-top: 0.25rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+/* Buttons + inputs */
+
+.btn {
+  border-radius: 0.25rem;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.75rem;
+  color: var(--c-200);
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--border-hover);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-export {
+  color: var(--c-300);
+}
+
+.btn-export:hover:not(:disabled) {
+  color: var(--c-100);
+}
+
+.select {
+  border-radius: 0.25rem;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+  color: var(--text);
+}
+
+.inject-bar {
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  padding: 0.75rem 1rem;
+}
+
+/* Tables */
+
+.data-table {
+  width: 100%;
+  text-align: left;
+  font-size: 0.875rem;
+  border-collapse: collapse;
+}
+
+.data-table thead {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--c-500);
+}
+
+.data-table th,
+.data-table td {
+  padding: 0.5rem 1rem 0.5rem 0;
+}
+
+.data-table tbody tr {
+  border-top: 1px solid var(--border);
+}
+
+.data-table tbody tr.align-top {
+  vertical-align: top;
+}
+
+.data-table--hoverable tbody tr:hover {
+  background: var(--bg-elevated);
+}
+
+.cell-muted {
+  color: var(--c-400);
+}
+
+.cell-strong {
+  font-weight: 500;
+}
+
+.status-open {
+  color: var(--amber-400);
+}
+
+.status-resolved {
+  color: var(--c-500);
+}
+
+.status-pass {
+  color: var(--emerald-400);
+}
+
+.status-fail {
+  color: var(--red-400);
+}
+
+/* Links */
+
+.link {
+  color: var(--c-100);
+  text-decoration: none;
+  text-underline-offset: 2px;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.link-muted {
+  font-size: 0.75rem;
+  color: var(--c-500);
+  text-decoration: none;
+}
+
+.link-muted:hover {
+  color: var(--c-300);
+}
+
+/* Incident detail */
+
+.detail-title {
+  margin: 0.25rem 0 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.detail-meta {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--c-500);
+}
+
+.confidence-note {
+  margin-left: 0.5rem;
+  color: var(--c-500);
+}
+
+.evidence-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.evidence-item {
+  border-radius: 0.25rem;
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+.evidence-tool {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+  color: var(--c-400);
+}
+
+.evidence-arrow {
+  margin: 0 0.5rem;
+  color: var(--c-600);
+}
+
+.postmortem {
+  margin: 0;
+  overflow-x: auto;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  padding: 1rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+  color: var(--c-300);
+  white-space: pre;
+}
+
+/* Charts */
+
+.chart-panel {
+  height: 16rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  padding: 1rem;
+}
